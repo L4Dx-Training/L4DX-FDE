@@ -18,14 +18,16 @@ Run this block on your **Mac terminal**. Change the values here once. The comman
 
 ```bash
 # ===== EDIT ONLY THIS VARIABLES BLOCK =====
-export EC2_HOST="13.234.227.199"
+export PROJECT_DIR="$HOME/student-auth-app"
+export EC2_HOST="13.234.227.199".  #### change with your IP
 export EC2_LOGIN_USER="ubuntu"
 export EC2_KEY="/home/ubuntu/.ssh/id_rsa.pub"
-export GITHUB_REPO_URL="https://github.com/REPLACE_ORG/REPLACE_REPO.git"
+export GITHUB_REPO_URL="https://github.com/REPLACE_ORG/REPLACE_REPO.git".  ### change with your repo url
 export DEPLOY_BRANCH="main"
-export PROJECT_DIR="$HOME/student-auth-app"
-export DEPLOY_USER="deploy"
-export DEPLOY_KEY="$HOME/.ssh/student-auth-deploy"
+
+# Deployment uses the same Ubuntu account
+export DEPLOY_USER="ubuntu"
+export DEPLOY_KEY="$EC2_KEY"
 # ===== END VARIABLES BLOCK =====
 ```
 
