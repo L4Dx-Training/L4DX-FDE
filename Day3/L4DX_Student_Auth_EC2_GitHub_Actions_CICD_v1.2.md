@@ -251,9 +251,10 @@ sudo bash -n /usr/local/sbin/deploy-student-auth
 Run on EC2:
 
 ```bash
-echo 'ubuntu ALL=(root) NOPASSWD: /usr/local/sbin/deploy-student-auth' \\
-  | sudo tee /etc/sudoers.d/deploy-student-auth
+echo 'ubuntu ALL=(root) NOPASSWD: /usr/local/sbin/deploy-student-auth' | sudo tee /etc/sudoers.d/deploy-student-auth
 
+
+Then, yes, run the remaining two commands:
 sudo chmod 440 /etc/sudoers.d/deploy-student-auth
 sudo visudo -cf /etc/sudoers.d/deploy-student-auth
 ```
