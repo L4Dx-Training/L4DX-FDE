@@ -71,24 +71,9 @@ This is a good classroom demonstration because it avoids a second SSH connection
 
 ## 14. Prepare the application source repository on EC2
 
-Run as `ubuntu` on the EC2 server:
+git pull from URL https://github.com/L4Dx-Training/L4DX-FDE.git
+## It has all files needed for the app
 
-```bash
-mkdir -p "$PROJECT_DIR/frontend" "$PROJECT_DIR/backend" "$PROJECT_DIR/.github/workflows"
-
-# Copy the currently working frontend from Apache's document root
-rsync -av --delete "$APP_FRONTEND_DIR/" "$PROJECT_DIR/frontend/"
-
-# Copy backend source, but never copy server-specific runtime files
-rsync -av \\
-  --exclude='.env' \\
-  --exclude='.venv/' \\
-  --exclude='__pycache__/' \\
-  --exclude='*.pyc' \\
-  "$APP_BACKEND_DIR/" "$PROJECT_DIR/backend/"
-```
-
-**What this does:** It creates a Git working directory and copies the working application source into it. The backend `.env` file and Python virtual environment remain only in their existing runtime location under `/opt/student-auth-app/backend`.
 
 Create `.gitignore`:
 
@@ -113,46 +98,15 @@ dynamodb/data/
 EOF
 ```
 
-Check the source layout and ensure secrets are not copied:
+# Git push to your github account
+git remote add origin <your github url>
+git remote -v
+git status
+git add .
+git commit -m  "First push"
+git status
+git push -u origin main
 
-```bash
-cd "$PROJECT_DIR"
-find frontend backend -maxdepth 2 -type f | sort
-find . -name '.env' -o -name '*.pem' -o -name '.venv'
-git status --short 2>/dev/null || true
-```
-
-Expected source files include `frontend/index.html`, `frontend/welcome.html`, `frontend/app.js`, `frontend/style.css`, `backend/app.py`, `backend/database.py`, and `backend/requirements.txt`.
-
-## 15. Initialize Git and push the application to GitHub
-
-If this directory is not already a Git repository, initialize it:
-
-```bash
-cd "$PROJECT_DIR"
-if [ ! -d .git ]; then
-  git init -b "$DEPLOY_BRANCH"
-fi
-```
-
-Add the GitHub remote if it is not already configured:
-
-```bash
-if ! git remote get-url origin >/dev/null 2>&1; then
-  git remote add origin "$GITHUB_REPO_URL"
-else
-  git remote set-url origin "$GITHUB_REPO_URL"
-fi
-```
-
-Commit and push the application source:
-
-```bash
-cd "$PROJECT_DIR"
-git add .gitignore frontend backend
-git commit -m "Add Student Authentication application" || echo "No new changes to commit"
-git push -u origin "$DEPLOY_BRANCH"
-```
 
 **Authentication:** GitHub must accept the push from this EC2 server. Use your approved GitHub authentication method (for example, a GitHub CLI login or a repository-scoped SSH deploy key). Do not put a personal access token directly in the remote URL or commit it to the repository.
 
