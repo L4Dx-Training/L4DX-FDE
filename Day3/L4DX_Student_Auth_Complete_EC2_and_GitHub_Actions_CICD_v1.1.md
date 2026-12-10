@@ -7,6 +7,10 @@
 **Deployment model:** Initial EC2 deployment → GitHub push → GitHub Actions → SSH → EC2
 
 This is the complete learning runbook. Part A installs the working Student Authentication application on a fresh Ubuntu EC2 instance. Part B transfers that working source into GitHub. Part C onward configures secure automatic deployments. If you are using the already-working EC2 server, do not repeat Part A; verify the existing services and continue directly to Part B.
+## Create an ssh key to login to server 
+ssh-keygen -t rsa
+
+Your private key will be in /home/ubuntu/.ssh/id_rsa.pub
 
 ## Central variables
 
@@ -16,7 +20,7 @@ Run this block on your **Mac terminal**. Change the values here once. The comman
 # ===== EDIT ONLY THIS VARIABLES BLOCK =====
 export EC2_HOST="13.234.227.199"
 export EC2_LOGIN_USER="ubuntu"
-export EC2_KEY="$HOME/Downloads/REPLACE_WITH_YOUR_EC2_KEY.pem"
+export EC2_KEY="/home/ubuntu/.ssh/id_rsa.pub"
 export GITHUB_REPO_URL="https://github.com/REPLACE_ORG/REPLACE_REPO.git"
 export DEPLOY_BRANCH="main"
 export PROJECT_DIR="$HOME/student-auth-app"
