@@ -14,13 +14,18 @@ concurrency:
 
 jobs:
   validate-and-deploy:
-    name: Validate and deploy on EC2
-    runs-on: [self-hosted, linux, x64, student-auth-ec2]
+    name: Validate and deploy to EC2
+    runs-on: ubuntu-latest
     timeout-minutes: 20
 
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
       - name: Validate required application files
         run: |
@@ -34,15 +39,68 @@ jobs:
           test -f backend/requirements.txt
 
       - name: Validate Python syntax
-        run: |
-          python3 -m compileall -q backend
+        run: python -m compileall -q backend
 
-      - name: Deploy application to this EC2 server
+      - name: Install backend dependencies for CI validation
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r backend/requirements.txt
+
+      - name: Configure SSH and verify the EC2 host fingerprint
         env:
-          GITHUB_WORKSPACE: ${{ github.workspace }}
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+          EC2_SSH_PRIVATE_KEY: ${{ secrets.EC2_SSH_PRIVATE_KEY }}
+          EC2_SSH_HOST_FINGERPRINT: ${{ secrets.EC2_SSH_HOST_FINGERPRINT }}
         run: |
-          sudo --preserve-env=GITHUB_WORKSPACE /usr/local/sbin/deploy-student-auth
+          set -euo pipefail
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$EC2_SSH_PRIVATE_KEY" > ~/.ssh/student-auth-deploy
+          chmod 600 ~/.ssh/student-auth-deploy
 
-      - name: Verify deployed API
+          # Retrieve the EC2 Ed25519 public host key, then verify its fingerprint.
+          ssh-keyscan -T 10 -t ed25519 "$EC2_HOST" > ~/.ssh/known_hosts 2>/dev/null
+          test -s ~/.ssh/known_hosts
+          chmod 600 ~/.ssh/known_hosts
+
+          ACTUAL_FINGERPRINT="$(ssh-keygen -lf ~/.ssh/known_hosts -E sha256 | awk 'NR == 1 {print $2}')"
+          if [ -z "$ACTUAL_FINGERPRINT" ] || [ "$ACTUAL_FINGERPRINT" != "$EC2_SSH_HOST_FINGERPRINT" ]; then
+            echo "ERROR: EC2 SSH host fingerprint verification failed."
+            echo "Expected: $EC2_SSH_HOST_FINGERPRINT"
+            echo "Received: $ACTUAL_FINGERPRINT"
+            exit 1
+          fi
+          echo "EC2 SSH host fingerprint verified."
+
+      - name: Create remote staging directories
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
         run: |
-          curl --fail --silent --show-error http://127.0.0.1/api/health
+          ssh -i ~/.ssh/student-auth-deploy -o IdentitiesOnly=yes ubuntu@"$EC2_HOST" \
+            "mkdir -p /home/ubuntu/student-auth-staging/frontend /home/ubuntu/student-auth-staging/backend"
+
+      - name: Transfer frontend to EC2 staging
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          rsync -az --delete \
+            -e "ssh -i ~/.ssh/student-auth-deploy -o IdentitiesOnly=yes" \
+            frontend/ ubuntu@"$EC2_HOST":/home/ubuntu/student-auth-staging/frontend/
+
+      - name: Transfer backend to EC2 staging
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          rsync -az --delete \
+            --exclude='.env' \
+            --exclude='.venv/' \
+            --exclude='__pycache__/' \
+            --exclude='*.pyc' \
+            -e "ssh -i ~/.ssh/student-auth-deploy -o IdentitiesOnly=yes" \
+            backend/ ubuntu@"$EC2_HOST":/home/ubuntu/student-auth-staging/backend/
+
+      - name: Deploy application and verify health
+        env:
+          EC2_HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          ssh -i ~/.ssh/student-auth-deploy -o IdentitiesOnly=yes ubuntu@"$EC2_HOST" \
+            "sudo -n /usr/local/sbin/deploy-student-auth"
