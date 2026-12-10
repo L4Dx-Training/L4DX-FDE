@@ -43,19 +43,11 @@ The only values that must be replaced are in this block. `GITHUB_REPO_URL` is th
 
 ## A1. EC2 security group and SSH
 
-Before running commands, confirm the EC2 security group allows:
-- TCP 22 from your current public IP only.
-- TCP 80 from the audience or intended demo clients.
-- Do not allow inbound TCP 5000 or 8000.
+We use our Platform Linux server created initially for the app deployment as well.
+Ensure the server accessible on port 80 from internet.
 
-On your Mac, confirm the key path and connect:
+---------------------Important ---------------
 
-```bash
-test -f "$EC2_KEY" && echo "EC2 key found"
-ssh -i "$EC2_KEY" "$EC2_LOGIN_USER@$EC2_HOST"
-```
-
-Run the remaining Part A shell commands inside this SSH session.
 
 # 1. What we are building
 
