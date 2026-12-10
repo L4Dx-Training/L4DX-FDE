@@ -1,0 +1,48 @@
+name: Student Authentication - CI and EC2 Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: student-auth-ec2-deployment
+  cancel-in-progress: false
+
+jobs:
+  validate-and-deploy:
+    name: Validate and deploy on EC2
+    runs-on: [self-hosted, linux, x64, student-auth-ec2]
+    timeout-minutes: 20
+
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Validate required application files
+        run: |
+          test -f frontend/index.html
+          test -f frontend/welcome.html
+          test -f frontend/auth-failed.html
+          test -f frontend/app.js
+          test -f frontend/style.css
+          test -f backend/app.py
+          test -f backend/database.py
+          test -f backend/requirements.txt
+
+      - name: Validate Python syntax
+        run: |
+          python3 -m compileall -q backend
+
+      - name: Deploy application to this EC2 server
+        env:
+          GITHUB_WORKSPACE: ${{ github.workspace }}
+        run: |
+          sudo --preserve-env=GITHUB_WORKSPACE /usr/local/sbin/deploy-student-auth
+
+      - name: Verify deployed API
+        run: |
+          curl --fail --silent --show-error http://127.0.0.1/api/health
