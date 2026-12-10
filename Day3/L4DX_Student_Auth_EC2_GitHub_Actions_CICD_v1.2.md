@@ -134,11 +134,6 @@ Choose:
 
 GitHub displays commands containing a runner download version and a temporary registration token. On the EC2 terminal, execute the commands shown by GitHub, using the runner directory from the variables block:
 
-```bash
-mkdir -p "$RUNNER_DIR"
-cd "$RUNNER_DIR"
-```
-
 Then copy the **Download**, **Configure**, and **Start** commands displayed by GitHub into this terminal. Use the following configuration choices when prompted:
 
 - Runner group: `Default`
@@ -151,6 +146,7 @@ Do not reuse or publish the temporary registration token. It expires; always use
 After the runner has been configured and tested interactively, install it as a service so it starts automatically after an EC2 reboot:
 
 ```bash
+export RUNNER_DIR="$PROJECT_DIR/actions-runner
 cd "$RUNNER_DIR"
 sudo ./svc.sh install "$DEPLOY_USER"
 sudo ./svc.sh start
