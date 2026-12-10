@@ -99,13 +99,22 @@ EOF
 ```
 
 # Git push to your github account
+```bash
 git remote add origin <your github url>
+
 git remote -v
+
 git status
+
 git add .
+
 git commit -m  "First push"
+
 git status
+
 git push -u origin main
+```
+
 
 
 **Authentication:** GitHub must accept the push from this EC2 server. Use your approved GitHub authentication method (for example, a GitHub CLI login or a repository-scoped SSH deploy key). Do not put a personal access token directly in the remote URL or commit it to the repository.
