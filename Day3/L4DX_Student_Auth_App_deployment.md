@@ -447,8 +447,8 @@ dynamodb.meta.client.get_waiter("table_exists").wait(TableName=TABLE_NAME)
 table = get_table()
 
 demo_users = [
-    {"email": "rahul@example.com", "name": "Rahul Nair", "password": "Student@123"},
-    {"email": "anita@example.com", "name": "Anita Menon", "password": "Student@123"}
+    {"email": "rahul@example.com", "name": "Rahul M", "password": "Student@123"},
+    {"email": "anita@example.com", "name": "Anita N", "password": "Student@123"}
 ]
 
 for user in demo_users:
